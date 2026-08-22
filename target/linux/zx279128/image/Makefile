@@ -13,7 +13,7 @@ endef
 
 define Device/Default
   PROFILES = Generic $$(DEVICE_NAME)
-  DEVICE_DTS = $$(SOC)-zte-$$(subst _,-,$$(DEVICE_NAME))
+  DEVICE_DTS = $$(SOC)-$$(subst _,-,$$(DEVICE_NAME))
   DEVICE_DTS_DIR := $$(DTS_DIR)
   KERNEL_NAME := zImage
   KERNEL := kernel-bin | append-dtb | uImage none
