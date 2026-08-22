@@ -1,0 +1,23 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+
+[ -e /lib/firmware/$FIRMWARE ] && exit 0
+
+. /lib/functions/caldata.sh
+
+board=$(board_name)
+
+case "$FIRMWARE" in
+"mediatek/mt7916_eeprom.bin"|"mediatek/mt7915_eeprom.bin")
+	case "$board" in
+	zte,zxhne2631)
+		caldata_extract "wifi" 0x0 0x1000
+		;;
+	esac
+	;;
+*)
+	exit 1
+	;;
+esac
+
+exit 0

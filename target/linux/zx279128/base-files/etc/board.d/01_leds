@@ -1,0 +1,18 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+
+. /lib/functions/uci-defaults.sh
+
+board_config_update
+
+case "$(board_name)" in
+zte,zxhne2631)
+	ucidef_set_led_netdev "internet" "Internet" "green:internet" "eth0"
+	ucidef_set_led_wlan "wlan2g" "WLAN 2.4G" "green:wlan2g" "phy0tx"
+	ucidef_set_led_wlan "wlan5g" "WLAN 5G" "green:wlan5g" "phy1tx"
+	;;
+esac
+
+board_config_flush
+
+exit 0

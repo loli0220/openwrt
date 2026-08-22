@@ -1,0 +1,202 @@
+// SPDX-License-Identifier: GPL-2.0-only
+
+/ {
+	#address-cells = <1>;
+	#size-cells = <1>;
+	compatible = "zte,zx279128-smp", "zte,zx279128";
+
+	cpus {
+		#address-cells = <1>;
+		#size-cells = <0>;
+		enable-method = "zte,zx279128-smp";
+
+		cpu0: cpu@0 {
+			compatible = "arm,cortex-a9";
+			device_type = "cpu";
+			next-level-cache = <&l2>;
+			reg = <0x0>;
+		};
+
+		cpu1: cpu@1 {
+			compatible = "arm,cortex-a9";
+			device_type = "cpu";
+			next-level-cache = <&l2>;
+			reg = <0x1>;
+		};
+	};
+
+	clocks {
+		osc24m: clk-24m {
+			#clock-cells = <0>;
+			compatible = "fixed-clock";
+			clock-frequency = <24000000>;
+		};
+
+		apb_pclk: clk-apb {
+			#clock-cells = <0>;
+			compatible = "fixed-clock";
+			clock-frequency = <100000000>;
+		};
+
+		uart_clk: clk-uart {
+			#clock-cells = <0>;
+			compatible = "fixed-clock";
+			clock-frequency = <100000000>;
+		};
+	};
+
+	soc {
+		#address-cells = <1>;
+		#size-cells = <1>;
+		compatible = "simple-bus";
+		interrupt-parent = <&gic>;
+		ranges;
+
+		gic: interrupt-controller@801000 {
+			compatible = "arm,cortex-a9-gic";
+			#interrupt-cells = <3>;
+			#address-cells = <1>;
+			#size-cells = <1>;
+			interrupt-controller;
+			reg = <0x00801000 0x1000>,
+			      <0x00800100 0x0100>;
+		};
+
+		timer@800200 {
+			compatible = "arm,cortex-a9-global-timer";
+			reg = <0x00800200 0x20>;
+			interrupts = <1 11 0x304>;
+			clocks = <&apb_pclk>;
+		};
+
+		watchdog@800620 {
+			compatible = "arm,cortex-a9-twd-wdt";
+			reg = <0x00800620 0x20>;
+			interrupts = <1 14 0x304>;
+			clocks = <&apb_pclk>;
+			status = "okay";
+		};
+
+		l2: cache-controller@c00000 {
+			compatible = "arm,pl310-cache";
+			reg = <0x00c00000 0x1000>;
+			cache-unified;
+			cache-level = <2>;
+			arm,data-latency = <2 2 2>;
+			arm,tag-latency = <2 2 2>;
+			arm,double-linefill = <1>;
+			arm,double-linefill-incr = <0>;
+		};
+
+		topcrm: syscon@94000000 {
+			compatible = "zte,ZX279127-topcrm", "syscon", "simple-mfd";
+			reg = <0x94000000 0x1000>;
+			#clock-cells = <1>;
+			#gpio-cells = <2>;
+			gpio-controller;
+		};
+
+		serial0: serial@94404000 {
+			compatible = "zte,ZX279127-uart", "zte,zx296702-uart", "ns16550a";
+			reg = <0x94404000 0x1000>;
+			interrupts = <0 11 4>;
+			clocks = <&uart_clk>, <&apb_pclk>;
+			clock-names = "uartclk", "apb_pclk";
+			reg-shift = <2>;
+			reg-io-width = <4>;
+			status = "disabled";
+		};
+
+		serial1: serial@94405000 {
+			compatible = "zte,ZX279127-uart", "zte,zx296702-uart", "ns16550a";
+			reg = <0x94405000 0x1000>;
+			interrupts = <0 12 4>;
+			clocks = <&uart_clk>, <&apb_pclk>;
+			clock-names = "uartclk", "apb_pclk";
+			reg-shift = <2>;
+			reg-io-width = <4>;
+			status = "disabled";
+		};
+
+		spifc: spi@94406000 {
+			#address-cells = <1>;
+			#size-cells = <0>;
+			compatible = "zte,ZX279127-spifc", "simple-bus";
+			reg = <0x94406000 0x1000>;
+			interrupts = <0 13 4>;
+			clocks = <&apb_pclk>;
+			status = "disabled";
+		};
+
+		nand: nand-controller@d80000 {
+			#address-cells = <1>;
+			#size-cells = <0>;
+			compatible = "denali,denali-nand-dt";
+			reg = <0x00d80000 0x7c00000>,
+			      <0x00d00000 0x0080000>;
+			reg-names = "nand_data", "denali_reg";
+			interrupts = <0 20 4>;
+			clocks = <&apb_pclk>;
+			status = "disabled";
+		};
+
+		i2c0: i2c@9a102000 {
+			#address-cells = <1>;
+			#size-cells = <0>;
+			compatible = "zte,ZX279127-i2c", "zte,zx296702-i2c";
+			reg = <0x9a102000 0x40>;
+			interrupts = <0 22 4>;
+			clocks = <&apb_pclk>;
+			status = "disabled";
+		};
+
+		mdio: mdio@9a101000 {
+			#address-cells = <1>;
+			#size-cells = <0>;
+			compatible = "zte,zx279128s-mdio";
+			reg = <0x9a101000 0x18>;
+			clocks = <&apb_pclk>;
+			status = "disabled";
+		};
+
+		pcie: pcie@10000000 {
+			compatible = "zte,ZX279127-pcie", "snps,dw-pcie";
+			reg = <0x10000000 0x10000>;
+			#address-cells = <3>;
+			#size-cells = <2>;
+			device_type = "pci";
+			bus-range = <0x00 0xff>;
+			ranges = <0x82000000 0x0 0x20000000 0x20000000 0x0 0x20000000>;
+			interrupts = <0 63 4>,
+			             <0 78 4>,
+			             <0 59 4>,
+			             <0 74 4>;
+			#interrupt-cells = <1>;
+			interrupt-map-mask = <0 0 0 7>;
+			interrupt-map = <0 0 0 1 &gic 0 63 4>,
+			                <0 0 0 2 &gic 0 78 4>,
+			                <0 0 0 3 &gic 0 59 4>,
+			                <0 0 0 4 &gic 0 74 4>;
+			status = "disabled";
+		};
+
+		usb2: usb@9000000 {
+			compatible = "zte,zx279127-dwc2", "snps,dwc2";
+			reg = <0x09000000 0x10000>;
+			interrupts = <0 44 4>;
+			dr_mode = "host";
+			status = "disabled";
+		};
+
+		usb3: usb@9100000 {
+			compatible = "zte,zx279128-dwc3", "snps,dwc3";
+			reg = <0x09100000 0x100000>;
+			interrupts = <0 50 4>;
+			clocks = <&apb_pclk>, <&osc24m>, <&osc24m>;
+			clock-names = "usb_bus_clk", "usb_ref_clk0", "usb_ref_clk1";
+			dr_mode = "host";
+			tx-fifo-resize;
+			status = "disabled";
+		};
+	};
+};

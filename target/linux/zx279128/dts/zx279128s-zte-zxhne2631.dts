@@ -1,0 +1,174 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/dts-v1/;
+
+/include/ "zx279128s.dtsi"
+
+/ {
+	model = "ZTE ZXHN E2631";
+	compatible = "zte,zxhne2631", "zte,zx279128s", "zte,zx279128-smp";
+
+	aliases {
+		serial0 = &serial0;
+		led-boot = &led_status;
+		led-failsafe = &led_status;
+		led-running = &led_status;
+		led-upgrade = &led_status;
+	};
+
+	chosen {
+		stdout-path = "serial0:115200n8";
+		bootargs = "console=ttyS0,115200 earlycon rootwait";
+	};
+
+	memory@40000000 {
+		device_type = "memory";
+		reg = <0x40000000 0x10000000>; /* 256 MiB */
+	};
+
+	leds {
+		compatible = "gpio-leds";
+
+		led_status: led-0 {
+			label = "green:status";
+			gpios = <&topcrm 1 1>; /* GPIO_ACTIVE_LOW = 1 */
+			default-state = "on";
+		};
+
+		led-1 {
+			label = "red:status";
+			gpios = <&topcrm 2 1>;
+			default-state = "off";
+		};
+
+		led-2 {
+			label = "green:wlan2g";
+			gpios = <&topcrm 3 1>;
+			linux,default-trigger = "phy0tx";
+			default-state = "off";
+		};
+
+		led-3 {
+			label = "green:wlan5g";
+			gpios = <&topcrm 4 1>;
+			linux,default-trigger = "phy1tx";
+			default-state = "off";
+		};
+
+		led-4 {
+			label = "green:internet";
+			gpios = <&topcrm 5 1>;
+			default-state = "off";
+		};
+	};
+
+	keys {
+		compatible = "gpio-keys";
+
+		key-reset {
+			label = "reset";
+			gpios = <&topcrm 16 1>;
+			linux,code = <0x198>; /* KEY_RESTART */
+			debounce-interval = <60>;
+		};
+
+		key-wps {
+			label = "wps";
+			gpios = <&topcrm 17 1>;
+			linux,code = <0x211>; /* KEY_WPS_BUTTON */
+			debounce-interval = <60>;
+		};
+	};
+};
+
+&serial0 {
+	status = "okay";
+};
+
+&spifc {
+	status = "okay";
+
+	flash@0 {
+		compatible = "spi-nand";
+		reg = <0>;
+		spi-max-frequency = <50000000>;
+
+		partitions {
+			compatible = "fixed-partitions";
+			#address-cells = <1>;
+			#size-cells = <1>;
+
+			partition@0 {
+				label = "Bootloader";
+				reg = <0x00000000 0x00100000>;
+				read-only;
+			};
+
+			partition@100000 {
+				label = "tag";
+				reg = <0x00100000 0x00100000>;
+				read-only;
+			};
+
+			partition@200000 {
+				label = "wifi";
+				reg = <0x00200000 0x00100000>;
+				read-only;
+			};
+
+			partition@300000 {
+				label = "usercfg";
+				reg = <0x00300000 0x00200000>;
+			};
+
+			partition@500000 {
+				label = "defcfg";
+				reg = <0x00500000 0x00200000>;
+				read-only;
+			};
+
+			partition@700000 {
+				label = "firmware";
+				reg = <0x00700000 0x01c00000>;
+				compatible = "openwrt,uimage", "denx,uimage";
+				openwrt,ih-magic = <0x27051956>;
+			};
+
+			partition@2300000 {
+				label = "firmware2";
+				reg = <0x02300000 0x01c00000>;
+				compatible = "openwrt,uimage", "denx,uimage";
+				openwrt,ih-magic = <0x27051956>;
+			};
+
+			partition@3f00000 {
+				label = "extra";
+				reg = <0x03f00000 0x04100000>;
+			};
+		};
+	};
+};
+
+&pcie {
+	status = "okay";
+
+	pcie@0,0 {
+		#address-cells = <3>;
+		#size-cells = <2>;
+		device_type = "pci";
+		reg = <0x0000 0 0 0 0>;
+		ranges;
+
+		wifi@0,0 {
+			compatible = "mediatek,mt7915e";
+			reg = <0x0000 0 0 0 0>;
+		};
+	};
+};
+
+&usb2 {
+	status = "okay";
+};
+
+&usb3 {
+	status = "okay";
+};
